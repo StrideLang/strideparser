@@ -53,6 +53,12 @@ struct SourceComment {
   std::string text;
 };
 
+struct SourceFileInfo {
+  std::string filename;
+  std::string relativeFilename;
+  std::string absoluteFilename;
+};
+
 using ASTNode = std::shared_ptr<AST>;
 
 using ScopeStack = std::vector<std::pair<ASTNode, std::vector<ASTNode>>>;
@@ -124,6 +130,8 @@ public:
   std::string getAbsoluteFilename() const;
   void setAbsoluteFilename(const std::string &absFilename);
   void setFilenames(const std::string &relFilename, const std::string &absFilename);
+  std::shared_ptr<const SourceFileInfo> getFileInfo() const { return m_fileInfo; }
+  void setFileInfo(std::shared_ptr<const SourceFileInfo> info);
 
   int getLine() const { return m_line; }
   void setLine(int line) { m_line = line; }
@@ -173,6 +181,7 @@ protected:
 
   Token m_token;                   // From which token did we create node?
   std::vector<ASTNode> m_children; // normalized list of children
+  std::shared_ptr<const SourceFileInfo> m_fileInfo;
   std::string m_filename;          // file where the node was generated
   std::string m_relativeFilename;  // relative path from project root / include path
   std::string m_absoluteFilename;  // canonical absolute path

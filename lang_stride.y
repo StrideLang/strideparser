@@ -6,6 +6,10 @@
 #include <cstring>  // For strerror
 
 #include "stride/parser/ast.h"
+#include "stride/parser/token_arena.h"
+
+inline void stride_token_free(void*) {}
+#define free stride_token_free
 
 using namespace std;
 using namespace strd;
@@ -2199,11 +2203,11 @@ std::vector<SourceComment> getComments() {
     return parseComments;
 }
 
-static void propagateFilenames(AST *node, const std::string &relFilename, const std::string &absFilename) {
+static void propagateFilenames(AST *node, const std::shared_ptr<const SourceFileInfo> &fileInfo) {
     if (!node) return;
-    node->setFilenames(relFilename, absFilename);
+    node->setFileInfo(fileInfo);
     for (auto &child : node->getChildren()) {
-        propagateFilenames(child.get(), relFilename, absFilename);
+        propagateFilenames(child.get(), fileInfo);
     }
 }
 
@@ -2214,10 +2218,7 @@ AST *parse(const char *filename, const char*sourceFilename){
         sourceFilename = filename;
     }
 
-    char *lc;
-    if (!(lc =setlocale (LC_ALL, "C"))) {
-        COUT << "Error C setting locale.";
-    }
+    // Locale setlocale avoided via std::from_chars in lexer
 
     parseErrors.clear();
     parseComments.clear();
@@ -2239,8 +2240,14 @@ AST *parse(const char *filename, const char*sourceFilename){
     COUT << "Analysing: " << filename << ENDL;
     COUT << "===========" << ENDL;
 
+    strd::getTokenArena().reset();
+    auto fileInfo = std::make_shared<SourceFileInfo>();
+    fileInfo->relativeFilename = sourceFilename ? sourceFilename : "";
+    fileInfo->absoluteFilename = filename ? filename : "";
+    fileInfo->filename = (sourceFilename && sourceFilename[0]) ? sourceFilename : (filename ? filename : "");
+
     tree_head = new AST;
-    tree_head->setFilenames(sourceFilename, filename);
+    tree_head->setFileInfo(fileInfo);
     yyin = file;
     yyrestart(file);
     yylineno = 1;
@@ -2253,7 +2260,7 @@ AST *parse(const char *filename, const char*sourceFilename){
         delete tree_head;
         return NULL;
     }
-    propagateFilenames(tree_head, sourceFilename, filename);
+    propagateFilenames(tree_head, fileInfo);
     ast = tree_head;
     COUT << "Completed Analysing: " << filename << ENDL;
     return ast;

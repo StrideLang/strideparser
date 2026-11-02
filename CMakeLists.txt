@@ -29,6 +29,7 @@ set(PARSER_SRC
 
 set(PARSER_HEADERS
   include/stride/parser/ast.h
+  include/stride/parser/token_arena.h
   include/stride/parser/desugar.h
   include/stride/parser/streamnode.h
   include/stride/parser/valuenode.h

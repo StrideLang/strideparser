@@ -102,7 +102,10 @@ ASTNode AST::deepCopy() {
   return newNode;
 }
 
-std::string AST::getFilename() const { return m_filename; }
+std::string AST::getFilename() const {
+  if (m_fileInfo) return m_fileInfo->filename;
+  return m_filename;
+}
 
 void AST::setFilename(const std::string &filename) {
   m_filename = filename;
@@ -121,6 +124,9 @@ void AST::setFilename(const std::string &filename) {
 }
 
 std::string AST::getRelativeFilename() const {
+  if (m_fileInfo) {
+    return m_fileInfo->relativeFilename.empty() ? m_fileInfo->filename : m_fileInfo->relativeFilename;
+  }
   return m_relativeFilename.empty() ? m_filename : m_relativeFilename;
 }
 
@@ -129,16 +135,20 @@ void AST::setRelativeFilename(const std::string &relFilename) {
 }
 
 std::string AST::getAbsoluteFilename() const {
+  if (m_fileInfo && !m_fileInfo->absoluteFilename.empty()) {
+    return m_fileInfo->absoluteFilename;
+  }
   if (!m_absoluteFilename.empty()) {
     return m_absoluteFilename;
   }
-  if (!m_filename.empty()) {
+  std::string fn = getFilename();
+  if (!fn.empty()) {
     std::error_code ec;
-    auto abs = std::filesystem::absolute(m_filename, ec);
+    auto abs = std::filesystem::absolute(fn, ec);
     if (!ec) {
       return abs.lexically_normal().string();
     }
-    return m_filename;
+    return fn;
   }
   return {};
 }
@@ -148,12 +158,22 @@ void AST::setAbsoluteFilename(const std::string &absFilename) {
 }
 
 void AST::setFilenames(const std::string &relFilename, const std::string &absFilename) {
-  m_relativeFilename = relFilename;
-  m_absoluteFilename = absFilename;
-  m_filename = relFilename.empty() ? absFilename : relFilename;
+  auto info = std::make_shared<SourceFileInfo>();
+  info->relativeFilename = relFilename;
+  info->absoluteFilename = absFilename;
+  info->filename = relFilename.empty() ? absFilename : relFilename;
+  m_fileInfo = std::move(info);
+  m_relativeFilename.clear();
+  m_absoluteFilename.clear();
+  m_filename.clear();
+}
+
+void AST::setFileInfo(std::shared_ptr<const SourceFileInfo> info) {
+  m_fileInfo = std::move(info);
 }
 
 void AST::copyLocationFrom(const AST &other) {
+  m_fileInfo = other.m_fileInfo;
   m_filename = other.m_filename;
   m_relativeFilename = other.m_relativeFilename;
   m_absoluteFilename = other.m_absoluteFilename;
