@@ -89,6 +89,8 @@ public:
     PioInstructionOverflow,
     FrameworkSupport, // a framework's support level has `warn: on`: tokens
                       // {framework, level, note}
+    UncheckedMemberType, // a member access whose property allows _Any: tokens
+                         // {member access, entity type, port}
     None
   } ErrorType;
 

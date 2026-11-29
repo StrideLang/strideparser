@@ -148,6 +148,11 @@ static std::string portErrorText(LangError::ErrorType type,
     errorText += "Stream size mismatch. '" + errorTokens[1] + "' provides " +
                  errorTokens[0] + "outs , " + errorTokens[2] + " expected.";
     break;
+  case LangError::UncheckedMemberType:
+    errorText += "'" + errorTokens[0] + "' can hold any type, so port '" +
+                 errorTokens[2] + "' in Entity '" + errorTokens[1] +
+                 "' takes it unchecked";
+    break;
   case LangError::ScalarCallToArray:
     errorText += "Single-output call '" + errorTokens[0] +
                  "()' feeds array '" + errorTokens[1] + "' (" +
