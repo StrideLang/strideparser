@@ -87,6 +87,8 @@ public:
     ExclusiveResourceConflict,
     ResourceInstanceLimitExceeded,
     PioInstructionOverflow,
+    FrameworkSupport, // a framework's support level has `warn: on`: tokens
+                      // {framework, level, note}
     None
   } ErrorType;
 

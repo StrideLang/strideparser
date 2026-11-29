@@ -247,6 +247,29 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  "of '" +
                  errorTokens[2] + "'";
     break;
+  case LangError::FrameworkSupport: {
+    // Support.stride decides which levels warn; the words are here so they
+    // can be translated. A level without words here is named as it is.
+    const std::string &level = errorTokens[1];
+    errorText += "Framework '" + errorTokens[0] + "' is ";
+    if (level == "Experimental") {
+      errorText += "experimental: it is incomplete and may not work on "
+                   "hardware, and its names and properties may change "
+                   "without notice";
+    } else if (level == "Preview") {
+      errorText += "in preview: it works on the hardware it was tested on, "
+                   "but has known gaps, and its properties may still change";
+    } else if (level == "Deprecated") {
+      errorText += "deprecated: it will be removed in a later release";
+    } else if (level == "Archived") {
+      errorText += "archived: it is no longer maintained or tested";
+    } else {
+      errorText += "at support level '" + level + "'";
+    }
+    if (errorTokens.size() > 2 && !errorTokens[2].empty()) {
+      errorText += " (" + errorTokens[2] + ")";
+    }
+  } break;
   case LangError::None:
     errorText += "Unknown error";
     break;
