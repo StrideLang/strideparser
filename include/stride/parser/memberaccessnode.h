@@ -38,6 +38,7 @@
 #include <string>
 
 #include "ast.h"
+#include "listnode.h"
 
 namespace strd {
 
@@ -45,10 +46,17 @@ class MemberAccessNode : public AST {
 public:
   MemberAccessNode(std::string entity, std::string propertyName,
                    const char *filename, int line, int column = -1);
+  MemberAccessNode(std::string entity, std::string propertyName,
+                   std::shared_ptr<ListNode> indexList, const char *filename,
+                   int line, int column = -1);
   ~MemberAccessNode() override;
 
   std::string getEntity() const { return m_entity; }
   std::string getPropertyName() const { return m_propertyName; }
+  std::shared_ptr<ListNode> getIndex() const { return m_indexList; }
+  void setIndex(std::shared_ptr<ListNode> indexList) {
+    m_indexList = std::move(indexList);
+  }
 
   ASTNode deepCopy() override;
   std::string toText(int indentOffset = 0, int indentSize = 2,
@@ -57,6 +65,7 @@ public:
 private:
   std::string m_entity;
   std::string m_propertyName;
+  std::shared_ptr<ListNode> m_indexList;
 };
 
 } // namespace strd

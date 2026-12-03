@@ -39,16 +39,24 @@ using namespace strd;
 
 MemberAccessNode::MemberAccessNode(std::string entity, std::string propertyName,
                                    const char *filename, int line, int column)
-    : AST(AST::MemberAccess, filename, line, column) {
-  m_entity = entity;
-  m_propertyName = propertyName;
-}
+    : AST(AST::MemberAccess, filename, line, column), m_entity(entity),
+      m_propertyName(propertyName) {}
+
+MemberAccessNode::MemberAccessNode(std::string entity, std::string propertyName,
+                                   std::shared_ptr<ListNode> indexList,
+                                   const char *filename, int line, int column)
+    : AST(AST::MemberAccess, filename, line, column), m_entity(entity),
+      m_propertyName(propertyName), m_indexList(std::move(indexList)) {}
 
 MemberAccessNode::~MemberAccessNode() {}
 
 ASTNode MemberAccessNode::deepCopy() {
+  std::shared_ptr<ListNode> copiedIndex =
+      m_indexList
+          ? std::static_pointer_cast<ListNode>(m_indexList->deepCopy())
+          : nullptr;
   std::shared_ptr<MemberAccessNode> newMemberAccessNode =
-      std::make_shared<MemberAccessNode>(m_entity, m_propertyName,
+      std::make_shared<MemberAccessNode>(m_entity, m_propertyName, copiedIndex,
                                          m_filename.data(), m_line, m_column);
   copyLocationTo(newMemberAccessNode);
   if (this->m_CompilerProperties) {
@@ -65,6 +73,19 @@ std::string MemberAccessNode::toText(int indentOffset, int indentSize,
                                      bool newLine) const {
   std::string text;
   text += m_entity + "." + m_propertyName;
+  if (m_indexList) {
+    text += "[";
+    const auto &children = m_indexList->getChildren();
+    for (size_t i = 0; i < children.size(); ++i) {
+      if (i > 0) {
+        text += ", ";
+      }
+      if (children[i]) {
+        text += children[i]->toText(0, 0, false);
+      }
+    }
+    text += "]";
+  }
   if (newLine) {
     text += "\n";
   }

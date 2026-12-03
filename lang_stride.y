@@ -1571,7 +1571,17 @@ propertyValueItem:
 // =================================
 
 portPropertyDef:
-        UVAR DOT WORD   {
+        UVAR DOT WORD '[' indexList ']' {
+            string s;
+            s.append($1);
+            string p;
+            p.append($3);
+            $$ = new MemberAccessNode(s, p, std::shared_ptr<ListNode>($5), currentFile, yyloc.first_line, yyloc.first_column);
+            COUT << "Entity: " << $1 << ENDL << "Indexed Property Name: " << $3 << ENDL;
+            free($1);
+            free($3);
+        }
+    |   UVAR DOT WORD   {
             string s;
             s.append($1); /* string constructor leaks otherwise! */
             string p;
@@ -1584,7 +1594,15 @@ portPropertyDef:
     ;
 
 portPropertyDef:
-        DOT WORD   {
+        DOT WORD '[' indexList ']' {
+            string s;
+            string p;
+            p.append($2);
+            $$ = new MemberAccessNode(s, p, std::shared_ptr<ListNode>($4), currentFile, yyloc.first_line, yyloc.first_column);
+            COUT << "Indexed Property Name for THIS: " << $2 << ENDL;
+            free($2);
+        }
+    |   DOT WORD   {
             string s; // empty entity name for "this"
             string p;
             p.append($2); /* string constructor leaks otherwise! */
