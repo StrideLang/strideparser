@@ -91,6 +91,8 @@ public:
                       // {framework, level, note}
     UncheckedMemberType, // a member access whose property allows _Any: tokens
                          // {member access, entity type, port}
+    DefaultNotReady, // a default taken from a constant that has no value
+                     // before defaults apply: tokens {entity, constant}
     None
   } ErrorType;
 

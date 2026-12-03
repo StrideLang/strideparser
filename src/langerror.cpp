@@ -148,6 +148,14 @@ static std::string portErrorText(LangError::ErrorType type,
     errorText += "Stream size mismatch. '" + errorTokens[1] + "' provides " +
                  errorTokens[0] + "outs , " + errorTokens[2] + " expected.";
     break;
+  case LangError::DefaultNotReady:
+    errorText += "'" + errorTokens[0] + "' takes its default from constant '" +
+                 errorTokens[1] +
+                 "', which has no value when defaults are set. Give '" +
+                 errorTokens[1] +
+                 "' a value, or fill it in a top-level stream or a domain's "
+                 "onLoad";
+    break;
   case LangError::UncheckedMemberType:
     errorText += "'" + errorTokens[0] + "' can hold any type, so port '" +
                  errorTokens[2] + "' in Entity '" + errorTokens[1] +
