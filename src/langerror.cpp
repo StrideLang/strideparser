@@ -148,6 +148,12 @@ static std::string portErrorText(LangError::ErrorType type,
     errorText += "Stream size mismatch. '" + errorTokens[1] + "' provides " +
                  errorTokens[0] + "outs , " + errorTokens[2] + " expected.";
     break;
+  case LangError::NamedDomainInLibrary:
+    errorText += "'" + errorTokens[0] + "' is in domain '" + errorTokens[1] +
+                 "' by name: library code takes its domain from a port "
+                 "(OutputPort.domain). Domains are named by frameworks and "
+                 "programs";
+    break;
   case LangError::DefaultNotReady:
     errorText += "'" + errorTokens[0] + "' takes its default from constant '" +
                  errorTokens[1] +

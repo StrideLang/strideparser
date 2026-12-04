@@ -93,6 +93,8 @@ public:
                          // {member access, entity type, port}
     DefaultNotReady, // a default taken from a constant that has no value
                      // before defaults apply: tokens {entity, constant}
+    NamedDomainInLibrary, // library code that names a domain outright:
+                          // tokens {entity, domain}
     None
   } ErrorType;
 
