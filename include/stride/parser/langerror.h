@@ -95,6 +95,10 @@ public:
                      // before defaults apply: tokens {entity, constant}
     NamedDomainInLibrary, // library code that names a domain outright:
                           // tokens {entity, domain}
+    ConflictingResourceUse, // two resources a program uses where one lists
+                            // the other in `excludes`: tokens {operation,
+                            // resource, other resource, other operation,
+                            // where the other is used}
     None
   } ErrorType;
 

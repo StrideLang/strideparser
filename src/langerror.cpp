@@ -254,6 +254,12 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  "' cannot be claimed by both '" + errorTokens[1] + "' and '" +
                  errorTokens[2] + "'";
     break;
+  case LangError::ConflictingResourceUse:
+    errorText += "'" + errorTokens[0] + "' uses resource '" + errorTokens[1] +
+                 "', which cannot be used in the same program as '" +
+                 errorTokens[2] + "', used by '" + errorTokens[3] + "' at " +
+                 errorTokens[4];
+    break;
   case LangError::ResourceInstanceLimitExceeded:
     errorText += "Resource '" + errorTokens[0] + "' allows at most " +
                  errorTokens[1] + " instance(s), but " + errorTokens[2] +
