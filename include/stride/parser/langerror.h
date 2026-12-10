@@ -86,7 +86,8 @@ public:
     MissingDomainResource,
     ExclusiveResourceConflict,
     ResourceInstanceLimitExceeded,
-    PioInstructionOverflow,
+    PioInstructionOverflow, // tokens {domain, instructions, resource,
+                            // its instructionMemory}
     FrameworkSupport, // a framework's support level has `warn: on`: tokens
                       // {framework, level, note}
     UncheckedMemberType, // a member access whose property allows _Any: tokens

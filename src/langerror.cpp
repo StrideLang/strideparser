@@ -267,10 +267,10 @@ static std::string symbolErrorText(LangError::ErrorType type,
     break;
   case LangError::PioInstructionOverflow:
     errorText += "PIO domain '" + errorTokens[0] + "' requires " +
-                 errorTokens[1] +
-                 " instructions, exceeding the 32-instruction hardware limit "
-                 "of '" +
-                 errorTokens[2] + "'";
+                 errorTokens[1] + " instructions, more than the " +
+                 (errorTokens.size() > 3 ? errorTokens[3] : std::string("?")) +
+                 " that fit in the instruction memory of '" + errorTokens[2] +
+                 "'";
     break;
   case LangError::FrameworkSupport: {
     // Support.stride decides which levels warn; the words are here so they
