@@ -272,6 +272,42 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  errorTokens[1] +
                  "; in each tick the stream written last in the text wins";
     break;
+  case LangError::TriggerSetBelow:
+    errorText += "'" + errorTokens[0] + "' is a trigger that line " +
+                 errorTokens[1] +
+                 " turns on below this stream; a trigger is off again at "
+                 "the end of the tick, so this never sees it on; move this "
+                 "stream below line " +
+                 errorTokens[1];
+    break;
+  case LangError::GuardSeesEntryNextTick:
+    errorText += "'" + errorTokens[0] + "' is written in " + errorTokens[1] +
+                 "; the guard of " + errorTokens[2] + " (line " +
+                 errorTokens[3] + ") reads it on the next tick, so " +
+                 errorTokens[2] + " fires a tick after " + errorTokens[4] +
+                 " is entered at the earliest";
+    break;
+  case LangError::GuardBeforeProcess:
+    errorText += "'" + errorTokens[0] + "' is written in onProcess of " +
+                 errorTokens[1] +
+                 ", which runs after the guards; the guard of " +
+                 errorTokens[2] + " (line " + errorTokens[3] +
+                 ") sees the previous tick's value; compute it in "
+                 "updateGuard if this tick's value was meant";
+    break;
+  case LangError::ParentGuardReadsChild:
+    errorText += "'" + errorTokens[0] + "' is read in updateGuard of " +
+                 errorTokens[1] + ", which runs before updateGuard of " +
+                 errorTokens[2] + " that writes it at line " + errorTokens[3] +
+                 ", so this reads the previous tick's value";
+    break;
+  case LangError::SameGuard:
+    errorText += "transitions " + errorTokens[0] + " and " + errorTokens[1] +
+                 " (line " + errorTokens[2] + ") out of " + errorTokens[3] +
+                 " have the same guard; when it holds, " + errorTokens[0] +
+                 ", listed first, fires by itself, so " + errorTokens[1] +
+                 " never does";
+    break;
   case LangError::ResourceInstanceLimitExceeded:
     errorText += "Resource '" + errorTokens[0] + "' allows at most " +
                  errorTokens[1] + " instance(s), but " + errorTokens[2] +

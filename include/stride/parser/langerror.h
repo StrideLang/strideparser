@@ -106,11 +106,29 @@ public:
     SeveralWriters,   // two streams in one module or domain write the same
                       // entity; the one written last wins: tokens {entity,
                       // the other writer's line}
+    TriggerSetBelow,  // a stream reads a trigger that a stream below it
+                      // turns on; the trigger is off again at the end of
+                      // the tick, so the reader never sees it on: tokens
+                      // {trigger, writer line}
+    GuardSeesEntryNextTick, // onEntry or onTransition writes what the guard
+                            // of a triggerOnGuard transition reads; the guard
+                            // sees it a tick later: tokens {entity, hook,
+                            // transition, guard line, entered state}
+    GuardBeforeProcess, // onProcess writes what a guard reads; guards run
+                        // first, so they see the previous tick's value:
+                        // tokens {entity, state, transition, guard line}
+    ParentGuardReadsChild, // a parent's updateGuard reads what a child's
+                           // updateGuard writes; the parent's runs first:
+                           // tokens {entity, parent, child, writer line}
+    SameGuard, // two transitions out of one state with the same guard, the
+               // first triggerOnGuard, so it always wins: tokens {first,
+               // second, second's line, state}
     None
   } ErrorType;
 
-  // Warnings point at code that compiles but may not do what was meant
-  typedef enum { Error, Warning } Severity;
+  // Warnings point at code that compiles but may not do what was meant;
+  // notes say something about the code worth knowing
+  typedef enum { Error, Warning, Info } Severity;
 
   ErrorType type;
   Severity severity{Error};
