@@ -100,6 +100,12 @@ public:
                             // the other in `excludes`: tokens {operation,
                             // resource, other resource, other operation,
                             // where the other is used}
+    PreviousTickRead, // a stream reads an entity that a stream below it in
+                      // the same module or domain writes, so it reads the
+                      // previous tick's value: tokens {entity, writer line}
+    SeveralWriters,   // two streams in one module or domain write the same
+                      // entity; the one written last wins: tokens {entity,
+                      // the other writer's line}
     None
   } ErrorType;
 
@@ -116,6 +122,8 @@ public:
   int endColumnNumber{-1};
 
   std::string getErrorText() const;
+  // The message alone, without the file and line getErrorText starts with
+  std::string getMessage() const;
 };
 } // namespace strd
 

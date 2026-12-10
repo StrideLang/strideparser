@@ -260,6 +260,18 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  errorTokens[2] + "', used by '" + errorTokens[3] + "' at " +
                  errorTokens[4];
     break;
+  case LangError::PreviousTickRead:
+    errorText += "'" + errorTokens[0] + "' is read here before line " +
+                 errorTokens[1] +
+                 " writes it, so this reads the previous tick's value; move "
+                 "this stream below line " +
+                 errorTokens[1] + " if this tick's value was meant";
+    break;
+  case LangError::SeveralWriters:
+    errorText += "'" + errorTokens[0] + "' is also written at line " +
+                 errorTokens[1] +
+                 "; in each tick the stream written last in the text wins";
+    break;
   case LangError::ResourceInstanceLimitExceeded:
     errorText += "Resource '" + errorTokens[0] + "' allows at most " +
                  errorTokens[1] + " instance(s), but " + errorTokens[2] +
@@ -315,8 +327,11 @@ std::string LangError::getErrorText() const {
   if (severity == Warning) {
     errorText += "Warning: ";
   }
-  errorText += typeErrorText(type, errorTokens);
-  errorText += portErrorText(type, errorTokens);
-  errorText += symbolErrorText(type, errorTokens);
+  errorText += getMessage();
   return errorText;
+}
+
+std::string LangError::getMessage() const {
+  return typeErrorText(type, errorTokens) + portErrorText(type, errorTokens) +
+         symbolErrorText(type, errorTokens);
 }
