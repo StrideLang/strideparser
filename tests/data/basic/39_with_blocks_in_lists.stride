@@ -1,0 +1,26 @@
+module ListBlocksTest {
+    entities: [
+        @with(A) {
+            signal LeadOne { default: 0 }
+            @with(B) signal LeadNested { default: 0 }
+        }
+        signal Always { default: 0 }
+        @with(!A) {
+            signal TrailOne { default: 0 }
+            signal TrailTwo { default: 0 }
+        }
+    ]
+    streams: [
+        @with(A) {
+            LeadOne >> Always;
+            @with(B) {
+                LeadNested >> Always;
+            }
+        }
+        Always >> Always;
+        @with(!A) {
+            TrailOne >> Always;
+            TrailTwo >> Always;
+        }
+    ]
+}

@@ -1363,3 +1363,35 @@ TEST(Basic, DeclarationAtHexAddress) {
   // The address survives a deep copy (the hardware resolver copies layers).
   EXPECT_EQ(addressOf(list->getChildren().at(1)->deepCopy()), 0xE000E010);
 }
+
+TEST(Basic, WithBlocksInLists) {
+  ASTNode tree = AST::parseFile(TESTS_SOURCE_DIR "basic/39_with_blocks_in_lists.stride");
+  ASSERT_NE(tree, nullptr);
+  EXPECT_TRUE(AST::getParseErrors().empty());
+
+  const auto &nodes = tree->getChildren();
+  ASSERT_EQ(nodes.size(), 1u);
+  auto mod = std::static_pointer_cast<DeclarationNode>(nodes.at(0));
+
+  auto entities = mod->getPropertyValue("entities");
+  ASSERT_NE(entities, nullptr);
+  ASSERT_EQ(entities->getChildren().size(), 5u);
+  EXPECT_TRUE(entities->getChildren().at(0)->getCompilerProperty("_feature_condition") != nullptr);
+  auto nestedEntCond = entities->getChildren().at(1)->getCompilerProperty("_feature_condition");
+  ASSERT_NE(nestedEntCond, nullptr);
+  EXPECT_EQ(nestedEntCond->getNodeType(), AST::Expression);
+  EXPECT_EQ(entities->getChildren().at(2)->getCompilerProperty("_feature_condition"), nullptr);
+  EXPECT_TRUE(entities->getChildren().at(3)->getCompilerProperty("_feature_condition") != nullptr);
+  EXPECT_TRUE(entities->getChildren().at(4)->getCompilerProperty("_feature_condition") != nullptr);
+
+  auto streams = mod->getPropertyValue("streams");
+  ASSERT_NE(streams, nullptr);
+  ASSERT_EQ(streams->getChildren().size(), 5u);
+  EXPECT_TRUE(streams->getChildren().at(0)->getCompilerProperty("_feature_condition") != nullptr);
+  auto nestedStreamCond = streams->getChildren().at(1)->getCompilerProperty("_feature_condition");
+  ASSERT_NE(nestedStreamCond, nullptr);
+  EXPECT_EQ(nestedStreamCond->getNodeType(), AST::Expression);
+  EXPECT_EQ(streams->getChildren().at(2)->getCompilerProperty("_feature_condition"), nullptr);
+  EXPECT_TRUE(streams->getChildren().at(3)->getCompilerProperty("_feature_condition") != nullptr);
+  EXPECT_TRUE(streams->getChildren().at(4)->getCompilerProperty("_feature_condition") != nullptr);
+}

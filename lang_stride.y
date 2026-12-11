@@ -41,11 +41,13 @@ const char * currentFile;
 
 std::vector<LangError> getErrors();
 
-namespace strd { class ValueNode; }
+namespace strd { class ValueNode; class ListNode; }
 // Node for a numeric literal with a type suffix, e.g. 255u8 or 0.5f32
 strd::ValueNode *makeSuffixedLiteral(char *text, int line, int column);
 // -value, keeping the literal's suffix
 strd::ValueNode *negateLiteral(strd::ValueNode *value, int line, int column);
+// Apply (or AND-combine) a @with condition across all children of a ListNode
+static void applyFeatureConditionToList(strd::ListNode *list, const std::shared_ptr<strd::AST> &outerCond);
 
 // Uncomment for verbose parsing
 //#define STRIDE_DEBUG_PARSER
@@ -1835,6 +1837,37 @@ entityListBlock:
             $2->setCompilerProperty("_feature_condition", std::shared_ptr<AST>($1));
             $$ = new ListNode(std::shared_ptr<AST>($2), currentFile, yyloc.first_line, yyloc.first_column);
         }
+    |   entityListBlock COMMA withDef '{' entityListBlock '}' {
+            applyFeatureConditionToList($5, std::shared_ptr<AST>($3));
+            ListNode *list = new ListNode(NULL, currentFile, yyloc.first_line, yyloc.first_column);
+            list->stealMembers($1);
+            delete $1;
+            list->stealMembers($5);
+            delete $5;
+            $$ = list;
+        }
+    |   entityListBlock withDef '{' entityListBlock '}' {
+            applyFeatureConditionToList($4, std::shared_ptr<AST>($2));
+            ListNode *list = new ListNode(NULL, currentFile, yyloc.first_line, yyloc.first_column);
+            list->stealMembers($1);
+            delete $1;
+            list->stealMembers($4);
+            delete $4;
+            $$ = list;
+        }
+    |   entityListValue COMMA withDef '{' entityListBlock '}' {
+            applyFeatureConditionToList($5, std::shared_ptr<AST>($3));
+            ListNode *list = new ListNode(NULL, currentFile, yyloc.first_line, yyloc.first_column);
+            list->stealMembers($1);
+            delete $1;
+            list->stealMembers($5);
+            delete $5;
+            $$ = list;
+        }
+    |   withDef '{' entityListBlock '}' {
+            applyFeatureConditionToList($3, std::shared_ptr<AST>($1));
+            $$ = $3;
+        }
     |   entityListBlock SEMICOLON {
             $$ = $1;
         }
@@ -1916,6 +1949,32 @@ streamList:
             delete $1;
             list->addChild(std::shared_ptr<AST>($3));
             $$ = list;
+        }
+    |   withDef streamDef {
+            $2->setCompilerProperty("_feature_condition", std::shared_ptr<AST>($1));
+            $$ = new ListNode(std::shared_ptr<AST>($2), currentFile, yyloc.first_line, yyloc.first_column);
+        }
+    |   streamList COMMA withDef '{' streamList '}' {
+            applyFeatureConditionToList($5, std::shared_ptr<AST>($3));
+            ListNode *list = new ListNode(NULL, currentFile, yyloc.first_line, yyloc.first_column);
+            list->stealMembers($1);
+            delete $1;
+            list->stealMembers($5);
+            delete $5;
+            $$ = list;
+        }
+    |   streamList withDef '{' streamList '}' {
+            applyFeatureConditionToList($4, std::shared_ptr<AST>($2));
+            ListNode *list = new ListNode(NULL, currentFile, yyloc.first_line, yyloc.first_column);
+            list->stealMembers($1);
+            delete $1;
+            list->stealMembers($4);
+            delete $4;
+            $$ = list;
+        }
+    |   withDef '{' streamList '}' {
+            applyFeatureConditionToList($3, std::shared_ptr<AST>($1));
+            $$ = $3;
         }
     |   streamList SEMICOLON        {
             $$ = $1;
@@ -2597,6 +2656,22 @@ static void propagateFilenames(AST *node, const std::string &relFilename, const 
     node->setFilenames(relFilename, absFilename);
     for (auto &child : node->getChildren()) {
         propagateFilenames(child.get(), relFilename, absFilename);
+    }
+}
+
+static void applyFeatureConditionToList(ListNode *list, const std::shared_ptr<AST> &outerCond) {
+    if (!list || !outerCond) return;
+    for (const auto &child : list->getChildren()) {
+        if (!child) continue;
+        auto existingCond = child->getCompilerProperty("_feature_condition");
+        if (existingCond) {
+            auto combined = std::make_shared<ExpressionNode>(
+                ExpressionNode::And, outerCond, existingCond,
+                currentFile, child->getLine(), child->getColumn());
+            child->setCompilerProperty("_feature_condition", combined);
+        } else {
+            child->setCompilerProperty("_feature_condition", outerCond);
+        }
     }
 }
 
