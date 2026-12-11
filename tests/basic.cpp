@@ -1395,3 +1395,19 @@ TEST(Basic, WithBlocksInLists) {
   EXPECT_TRUE(streams->getChildren().at(3)->getCompilerProperty("_feature_condition") != nullptr);
   EXPECT_TRUE(streams->getChildren().at(4)->getCompilerProperty("_feature_condition") != nullptr);
 }
+
+// A stream written on several lines starts on its first line and ends on
+// the line of its ';', in the parsed tree
+TEST(Basic, StreamsOnSeveralLines) {
+  ASTNode tree =
+      AST::parseFile(TESTS_SOURCE_DIR "basic/40_streams_on_several_lines.stride");
+  ASSERT_NE(tree, nullptr);
+  const auto &nodes = tree->getChildren();
+  ASSERT_EQ(nodes.size(), 4u);
+  EXPECT_EQ(nodes.at(1)->getLine(), 2);
+  EXPECT_EQ(nodes.at(1)->getEndLine(), 3);
+  EXPECT_EQ(nodes.at(2)->getLine(), 4);
+  EXPECT_EQ(nodes.at(2)->getEndLine(), 6);
+  EXPECT_EQ(nodes.at(3)->getLine(), 7);
+  EXPECT_EQ(nodes.at(3)->getEndLine(), 7);
+}
