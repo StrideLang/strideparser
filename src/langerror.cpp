@@ -263,9 +263,19 @@ static std::string symbolErrorText(LangError::ErrorType type,
   case LangError::PreviousTickRead:
     errorText += "'" + errorTokens[0] + "' is read here before line " +
                  errorTokens[1] +
-                 " writes it, so this reads the previous tick's value; move "
-                 "this stream below line " +
-                 errorTokens[1] + " if this tick's value was meant";
+                 " writes it, so this reads the previous tick's value; ";
+    if (errorTokens.size() < 3 || errorTokens[2].empty()) {
+      errorText += "move this stream below line " + errorTokens[1] +
+                   " if this tick's value was meant";
+    } else {
+      errorText += "moving this stream below line " + errorTokens[1] +
+                   " would also change what it shares with " + errorTokens[2];
+    }
+    break;
+  case LangError::OtherRateRead:
+    errorText += "'" + errorTokens[0] + "' is written at " + errorTokens[2] +
+                 " Hz by line " + errorTokens[1] + " and read here at " +
+                 errorTokens[3] + " Hz; " + errorTokens[4];
     break;
   case LangError::SeveralWriters:
     errorText += "'" + errorTokens[0] + "' is also written at line " +

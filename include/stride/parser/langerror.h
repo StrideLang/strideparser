@@ -102,7 +102,12 @@ public:
                             // where the other is used}
     PreviousTickRead, // a stream reads an entity that a stream below it in
                       // the same module or domain writes, so it reads the
-                      // previous tick's value: tokens {entity, writer line}
+                      // previous tick's value: tokens {entity, writer line,
+                      // the lines that keep it from moving below the writer,
+                      // empty when it can move (see moveBelowLine)}
+    OtherRateRead,    // a stream reads an entity a stream at another rate
+                      // writes: tokens {entity, writer line, writer rate,
+                      // reader rate, which value it sees}
     SeveralWriters,   // two streams in one module or domain write the same
                       // entity; the one written last wins: tokens {entity,
                       // the other writer's line}
@@ -138,6 +143,10 @@ public:
   int columnNumber{-1};
   int endLineNumber{-1};
   int endColumnNumber{-1};
+  // A fix the warning offers: move the stream at lineNumber to just below
+  // the stream at this line, which changes no value but the one the warning
+  // is about. -1 when there is none.
+  int moveBelowLine{-1};
 
   std::string getErrorText() const;
   // The message alone, without the file and line getErrorText starts with
