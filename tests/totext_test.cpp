@@ -29,6 +29,9 @@ TEST(ToTextTest, ValueNodes) {
   ValueNode sv("hello", "test", 1);
   EXPECT_EQ(sv.toText(0, 2, false), "\"hello\"");
 
+  ValueNode svEsc(std::string("a \"quote\" \\ \n\t\r\x01"), "test", 1);
+  EXPECT_EQ(svEsc.toText(0, 2, false), "\"a \\\"quote\\\" \\\\ \\n\\t\\r\\x01\"");
+
   ValueNode swon(true, "test", 1);
   EXPECT_EQ(swon.toText(0, 2, false), "on ");
 

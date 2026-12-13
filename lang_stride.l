@@ -6,7 +6,6 @@
 
 using namespace std;
 
-char * buffer;
 void recordComment(int line, int column, const char *text);
 // Copy of a number without its '_' digit separators
 char *stripSeparators(const char *text);
@@ -105,17 +104,28 @@ FLOATSUFFIX f(32|64)
 (_)*{CLETTER}({LETTER}|{CLETTER}|{DIGIT}|_)*    { yylval.sval = strdup(yytext); return UVAR; }
 (_)*{LETTER}({LETTER}|{CLETTER}|{DIGIT})*       { yylval.sval = strdup(yytext); return WORD; }
 
-'[^']*'             {   buffer = strdup(yytext);
-                        buffer[strlen(buffer)-1] = '\0';
-                        yylval.sval = strdup(buffer + 1);
-                        free(buffer);
-                        return STRING; }
-
-\"[^\"]*\"          {   buffer = strdup(yytext);
-                        buffer[strlen(buffer)-1] = '\0';
-                        yylval.sval = strdup(buffer + 1);
-                        free(buffer);
-                        return STRING; }
+r'[^']*'                    |
+r\"[^\"]*\"                 |
+'([^'\\]|\\(.|\n))*'        |
+\"([^\"\\]|\\(.|\n))*\"     {
+                                int newlines = 0;
+                                const char *lastNewline = nullptr;
+                                for (const char *p = yytext; *p; ++p) {
+                                    if (*p == '\n') {
+                                        ++newlines;
+                                        lastNewline = p;
+                                    }
+                                }
+                                if (newlines > 0) {
+                                    yylloc.first_line = yylineno - newlines;
+                                    yylloc.last_line = yylineno;
+                                    int colsAfter = static_cast<int>(strlen(lastNewline + 1));
+                                    yylloc.last_column = colsAfter;
+                                    yycolumn = colsAfter + 1;
+                                }
+                                yylval.sval = strdup(yytext);
+                                return STRING;
+                            }
 
 [ \t]+              {   /* Skip spaces and tabs */ }
 \r?\n               {   yycolumn = 1; /* Reset column on newline */ }

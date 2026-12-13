@@ -44,6 +44,8 @@ std::vector<LangError> getErrors();
 namespace strd { class ValueNode; class ListNode; }
 // Node for a numeric literal with a type suffix, e.g. 255u8 or 0.5f32
 strd::ValueNode *makeSuffixedLiteral(char *text, int line, int column);
+// Node for a string literal (handles C-style escapes and r"..." / r'...' raw strings)
+strd::ValueNode *makeStringLiteral(char *text, int line, int column);
 // -value, keeping the literal's suffix
 strd::ValueNode *negateLiteral(strd::ValueNode *value, int line, int column);
 // Apply (or AND-combine) a @with condition across all children of a ListNode
@@ -938,8 +940,7 @@ propertyPortValue:
             SET_NODE_END($$);
         }
     |   STRING {
-            $$ = new ValueNode(string($1), currentFile, yyloc.first_line, yyloc.first_column);
-            free($1);
+            $$ = makeStringLiteral($1, yyloc.first_line, yyloc.first_column);
             SET_NODE_END($$);
         }
     |   NUMLIT {
@@ -2511,12 +2512,9 @@ streamComp:
             COUT << "Keyword: off" << ENDL;
         }
     |   STRING          {
-            string s;
-            s.append($1); /* string constructor leaks otherwise! */
-            $$ = new ValueNode(s, currentFile, yyloc.first_line, yyloc.first_column);
+            $$ = makeStringLiteral($1, yyloc.first_line, yyloc.first_column);
             SET_NODE_END($$);
-            COUT << "String: " << $1 << ENDL;
-            free($1);
+            COUT << "String: " << static_cast<ValueNode *>($$)->getStringValue() << ENDL;
         }
     |   WORD            {
             string s;
@@ -2684,6 +2682,74 @@ static void addLiteralError(const std::string &literal, const std::string &reaso
     newError.lineNumber = line;
     newError.columnNumber = column;
     parseErrors.push_back(newError);
+}
+
+static int hexDigitValue(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
+    if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
+    return -1;
+}
+
+ValueNode *makeStringLiteral(char *text, int line, int column) {
+    std::string raw(text);
+    free(text);
+    if (raw.size() >= 3 && raw[0] == 'r' && (raw[1] == '"' || raw[1] == '\'')) {
+        return new ValueNode(raw.substr(2, raw.size() - 3), currentFile, line, column);
+    }
+    std::string content = raw.size() >= 2 ? raw.substr(1, raw.size() - 2) : std::string();
+    std::string out;
+    out.reserve(content.size());
+    for (size_t i = 0; i < content.size(); ++i) {
+        if (content[i] != '\\') {
+            out.push_back(content[i]);
+            continue;
+        }
+        if (i + 1 >= content.size()) {
+            addLiteralError("\\", "Unterminated escape sequence in string literal.", line, column);
+            break;
+        }
+        char esc = content[++i];
+        switch (esc) {
+            case '\\': out.push_back('\\'); break;
+            case '"':  out.push_back('"');  break;
+            case '\'': out.push_back('\''); break;
+            case 'n':  out.push_back('\n'); break;
+            case 'r':  out.push_back('\r'); break;
+            case 't':  out.push_back('\t'); break;
+            case '0':  out.push_back('\0'); break;
+            case 'a':  out.push_back('\a'); break;
+            case 'b':  out.push_back('\b'); break;
+            case 'f':  out.push_back('\f'); break;
+            case 'v':  out.push_back('\v'); break;
+            case '\n':
+                break;
+            case '\r':
+                if (i + 1 < content.size() && content[i + 1] == '\n') {
+                    ++i;
+                }
+                break;
+            case 'x': {
+                if (i + 2 < content.size()) {
+                    int hi = hexDigitValue(content[i + 1]);
+                    int lo = hexDigitValue(content[i + 2]);
+                    if (hi >= 0 && lo >= 0) {
+                        out.push_back(static_cast<char>((hi << 4) | lo));
+                        i += 2;
+                        break;
+                    }
+                }
+                addLiteralError("\\x", "Invalid hex escape sequence in string literal.", line, column);
+                break;
+            }
+            default:
+                addLiteralError(std::string("\\") + esc,
+                                "Unknown escape sequence in string literal.", line, column);
+                out.push_back(esc);
+                break;
+        }
+    }
+    return new ValueNode(out, currentFile, line, column);
 }
 
 ValueNode *makeSuffixedLiteral(char *text, int line, int column) {

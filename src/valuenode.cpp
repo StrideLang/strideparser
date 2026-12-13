@@ -174,7 +174,33 @@ std::string ValueNode::toText(int indentOffset, int indentSize,
   } else if (getNodeType() == AST::Real) {
     outText += std::to_string(std::get<double>(m_value)) + m_literalSuffix;
   } else if (getNodeType() == AST::String) {
-    outText += "\"" + std::get<std::string>(m_value) + "\"";
+    const auto &str = std::get<std::string>(m_value);
+    outText.push_back('"');
+    for (unsigned char c : str) {
+      switch (c) {
+      case '\\': outText += "\\\\"; break;
+      case '"':  outText += "\\\""; break;
+      case '\n': outText += "\\n"; break;
+      case '\r': outText += "\\r"; break;
+      case '\t': outText += "\\t"; break;
+      case '\0': outText += "\\0"; break;
+      case '\a': outText += "\\a"; break;
+      case '\b': outText += "\\b"; break;
+      case '\f': outText += "\\f"; break;
+      case '\v': outText += "\\v"; break;
+      default:
+        if (c < 0x20 || c == 0x7f) {
+          static const char hex[] = "0123456789abcdef";
+          outText += "\\x";
+          outText.push_back(hex[(c >> 4) & 0x0f]);
+          outText.push_back(hex[c & 0x0f]);
+        } else {
+          outText.push_back(static_cast<char>(c));
+        }
+        break;
+      }
+    }
+    outText.push_back('"');
   } else if (getNodeType() == AST::Switch) {
     outText += (std::get<bool>(m_value) ? "on " : "off ");
   }

@@ -1,0 +1,20 @@
+"say \"hello\"" >> Out;
+'it\'s fine' >> Out;
+"back\\slash" >> Out;
+'single\\slash' >> Out;
+"line1\nline2\r\t\a\b\f\v" >> Out;
+"hex\x41\x7a" >> Out;
+"null\0byte" >> Out;
+"line \
+continuation" >> Out;
+r"raw\n'text'\0" >> Out;
+r'C:\Users\Andres\bin\' >> Out;
+r'std::cout << "\nHello\n";' >> Out;
+
+config TestObj {
+    r: "r as property name"
+    doubleQuote: "a \"b\" c"
+    singleQuote: 'a \'b\' c'
+    rawDouble: r"C:\path\to\file"
+    rawSingle: r'if (c == "\n")'
+}

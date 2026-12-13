@@ -1,8 +1,10 @@
 #include <cstdint>
 
 #include "stride/parser/ast.h"
+#include "stride/parser/declarationnode.h"
 #include "stride/parser/langerror.h"
 #include "stride/parser/listnode.h"
+#include "stride/parser/propertynode.h"
 #include "stride/parser/streamnode.h"
 #include "stride/parser/valuenode.h"
 #include "gtest/gtest.h"
@@ -149,4 +151,55 @@ TEST(Literals, ToText) {
 
   auto copy = std::static_pointer_cast<ValueNode>(byte.deepCopy());
   EXPECT_EQ(copy->getLiteralSuffix(), "u8");
+}
+
+TEST(Literals, StringEscapesAndRawStrings) {
+  auto tree =
+      AST::parseFile(TESTS_SOURCE_DIR "literals/string_escapes.stride");
+  ASSERT_NE(tree, nullptr);
+  EXPECT_TRUE(AST::getParseErrors().empty());
+
+  auto streamedString = [&](size_t index) -> std::string {
+    auto stream =
+        std::static_pointer_cast<StreamNode>(tree->getChildren().at(index));
+    auto left = stream->getLeft();
+    EXPECT_EQ(left->getNodeType(), AST::String);
+    return std::static_pointer_cast<ValueNode>(left)->getStringValue();
+  };
+
+  EXPECT_EQ(streamedString(0), "say \"hello\"");
+  EXPECT_EQ(streamedString(1), "it's fine");
+  EXPECT_EQ(streamedString(2), "back\\slash");
+  EXPECT_EQ(streamedString(3), "single\\slash");
+  EXPECT_EQ(streamedString(4), "line1\nline2\r\t\a\b\f\v");
+  EXPECT_EQ(streamedString(5), "hexAz");
+  EXPECT_EQ(streamedString(6), std::string("null\0byte", 9));
+  EXPECT_EQ(streamedString(7), "line continuation");
+  EXPECT_EQ(streamedString(8), "raw\\n'text'\\0");
+  EXPECT_EQ(streamedString(9), "C:\\Users\\Andres\\bin\\");
+  EXPECT_EQ(streamedString(10), "std::cout << \"\\nHello\\n\";");
+
+  auto decl = std::static_pointer_cast<DeclarationNode>(
+      tree->getChildren().at(11));
+  ASSERT_EQ(decl->getNodeType(), AST::Declaration);
+  auto propString = [&](const char *name) -> std::string {
+    auto val = decl->getPropertyValue(name);
+    EXPECT_NE(val, nullptr);
+    EXPECT_EQ(val->getNodeType(), AST::String);
+    return std::static_pointer_cast<ValueNode>(val)->getStringValue();
+  };
+  EXPECT_EQ(propString("r"), "r as property name");
+  EXPECT_EQ(propString("doubleQuote"), "a \"b\" c");
+  EXPECT_EQ(propString("singleQuote"), "a 'b' c");
+  EXPECT_EQ(propString("rawDouble"), "C:\\path\\to\\file");
+  EXPECT_EQ(propString("rawSingle"), "if (c == \"\\n\")");
+}
+
+TEST(Literals, InvalidStringEscapes) {
+  EXPECT_EQ(AST::parseFile(TESTS_SOURCE_DIR
+                           "literals/invalid_string_escapes.stride"),
+            nullptr);
+  EXPECT_TRUE(hasLiteralError("\\q"));
+  EXPECT_TRUE(hasLiteralError("\\x"));
+  EXPECT_EQ(AST::getParseErrors().size(), 3u);
 }
