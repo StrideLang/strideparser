@@ -128,6 +128,18 @@ public:
     SameGuard, // two transitions out of one state with the same guard, the
                // first triggerOnGuard, so it always wins: tokens {first,
                // second, second's line, state}
+    PreviousOnPortEntity, // .previous used on a module port entity: tokens
+                          // {entity, module}
+    PersistentOnPortEntity, // persistent: on set on a module port entity:
+                            // tokens {entity, module}
+    PersistentInStatelessContainer, // persistent: on set on an entity inside a
+                                    // reaction or loop: tokens {entity,
+                                    // containerKind, containerName}
+    PreviousInStatelessContainer, // .previous used on a local entity inside a
+                                  // reaction or loop: tokens {entity,
+                                  // containerKind, containerName}
+    PreviousAfterWrite, // .previous read after a write to the same entity in
+                        // the same container: tokens {entity, writerLine}
     None
   } ErrorType;
 

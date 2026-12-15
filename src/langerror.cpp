@@ -264,7 +264,10 @@ static std::string symbolErrorText(LangError::ErrorType type,
     errorText += "'" + errorTokens[0] + "' is read here before line " +
                  errorTokens[1] +
                  " writes it, so this reads the previous tick's value; ";
-    if (errorTokens.size() < 3 || errorTokens[2].empty()) {
+    if (errorTokens.size() >= 3 && errorTokens[2] == "self") {
+      errorText += "use '" + errorTokens[0] +
+                   ".previous' if the previous tick's value was meant";
+    } else if (errorTokens.size() < 3 || errorTokens[2].empty()) {
       errorText += "move this stream below line " + errorTokens[1] +
                    " if this tick's value was meant";
     } else {
@@ -317,6 +320,32 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  " have the same guard; when it holds, " + errorTokens[0] +
                  ", listed first, fires by itself, so " + errorTokens[1] +
                  " never does";
+    break;
+  case LangError::PreviousOnPortEntity:
+    errorText += "Cannot use '.previous' on port entity '" + errorTokens[0] +
+                 "' of module '" + errorTokens[1] +
+                 "'; use an internal entity or pass '.previous' at the call site";
+    break;
+  case LangError::PersistentOnPortEntity:
+    errorText += "Cannot mark port entity '" + errorTokens[0] +
+                 "' of module '" + errorTokens[1] +
+                 "' as persistent; use an internal entity instead";
+    break;
+  case LangError::PersistentInStatelessContainer:
+    errorText += "Cannot mark entity '" + errorTokens[0] +
+                 "' as persistent inside " + errorTokens[1] + " '" +
+                 errorTokens[2] + "'; " + errorTokens[1] +
+                 "s do not have persistent state";
+    break;
+  case LangError::PreviousInStatelessContainer:
+    errorText += "Cannot use '.previous' on local entity '" + errorTokens[0] +
+                 "' inside " + errorTokens[1] + " '" + errorTokens[2] + "'; " +
+                 errorTokens[1] + "s do not have persistent state";
+    break;
+  case LangError::PreviousAfterWrite:
+    errorText += "Cannot read '" + errorTokens[0] + ".previous' after '" +
+                 errorTokens[0] + "' is written on line " + errorTokens[1] +
+                 " in the same container";
     break;
   case LangError::ResourceInstanceLimitExceeded:
     errorText += "Resource '" + errorTokens[0] + "' allows at most " +
