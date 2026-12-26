@@ -140,6 +140,14 @@ public:
                                   // containerKind, containerName}
     PreviousAfterWrite, // .previous read after a write to the same entity in
                         // the same container: tokens {entity, writerLine}
+    TerminateWhenNeverWritten, // a loop with no iterator or sequence whose
+                               // terminateWhen switch, one of its own
+                               // entities, no stream in it writes, so only
+                               // maxIterations stops it: tokens {switch, loop}
+    LoopReliesOnIterationCap, // a loop with no iterator, sequence or written
+                              // maxIterations: only its terminateWhen ends
+                              // it, so it gets the default cap. A warning:
+                              // tokens {loop, switch, cap}
     None
   } ErrorType;
 

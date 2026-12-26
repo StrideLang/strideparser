@@ -347,6 +347,19 @@ static std::string symbolErrorText(LangError::ErrorType type,
                  errorTokens[0] + "' is written on line " + errorTokens[1] +
                  " in the same container";
     break;
+  case LangError::TerminateWhenNeverWritten:
+    errorText += "Loop '" + errorTokens[1] + "' never writes its terminateWhen '" +
+                 errorTokens[0] +
+                 "', so nothing ends it before maxIterations; write it from a "
+                 "stream in the loop";
+    break;
+  case LangError::LoopReliesOnIterationCap:
+    errorText += "Loop '" + errorTokens[0] + "' ends only when '" +
+                 errorTokens[1] + "' turns on, so it is capped at " +
+                 errorTokens[2] +
+                 " iterations; count it with a sequence or an iterator, or "
+                 "write the maxIterations it needs";
+    break;
   case LangError::ResourceInstanceLimitExceeded:
     errorText += "Resource '" + errorTokens[0] + "' allows at most " +
                  errorTokens[1] + " instance(s), but " + errorTokens[2] +
