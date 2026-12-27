@@ -169,3 +169,25 @@ TEST(ToTextTest, GeneratorRangeNode) {
   EXPECT_EQ(genRev.toText(0, 2, false), "8..-2..0");
 }
 
+
+// Every node gets its own serial number, which is never given again: not to
+// a copy, and not to a node made where a freed one was.
+TEST(ASTNodeTest, SerialNumbersAreNeverReused) {
+  auto first = std::make_shared<ValueNode>((int64_t)1, "test", 1);
+  auto second = std::make_shared<ValueNode>((int64_t)1, "test", 1);
+  EXPECT_NE(first->serial(), 0u);
+  EXPECT_NE(first->serial(), second->serial());
+
+  ValueNode copy(*first);
+  EXPECT_NE(copy.serial(), first->serial());
+  const auto before = copy.serial();
+  copy = *second;
+  EXPECT_EQ(copy.serial(), before);
+
+  const auto freed = first->serial();
+  first.reset();
+  for (int i = 0; i < 100; ++i) {
+    auto again = std::make_shared<ValueNode>((int64_t)1, "test", 1);
+    EXPECT_GT(again->serial(), freed);
+  }
+}

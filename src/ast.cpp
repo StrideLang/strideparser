@@ -42,10 +42,16 @@
 #include "stride/parser/listnode.h"
 #include "stride/parser/propertynode.h"
 #include "stride/parser/streamnode.h"
+#include <atomic>
 #include <filesystem>
 #include "stride/parser/valuenode.h"
 
 using namespace strd;
+
+AST::Serial::Serial() {
+  static std::atomic<uint64_t> next{1};
+  value = next.fetch_add(1, std::memory_order_relaxed);
+}
 
 AST::AST() {
   m_token = AST::None;
