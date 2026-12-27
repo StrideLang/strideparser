@@ -192,13 +192,18 @@ NullStream nstream;
 %token STREAMRATE
 
 /* Rules marked %prec PREFER_SHIFT reduce only when the lookahead is not
-   ON, SEMICOLON or AT, which resolves these shift/reduce conflicts:
+   one of the tokens on the line below it, which resolves these
+   shift/reduce conflicts:
      use Name on Target       ON is the target, not an 'on' value
      name: Func();            the ';' ends a streamDef, not a valueExp
      Name[](...), Name[] @x   the '(' or AT starts a functionDef, not a bundle
+     import A::B, package A::B
+                              the '::' continues the name; it does not start
+                              a root-qualified item (end the import with ';'
+                              to put one right after it)
 */
 %nonassoc PREFER_SHIFT
-%nonassoc ON SEMICOLON AT '[' '{' WITH
+%nonassoc ON SEMICOLON AT '[' '{' WITH COLONCOLON
 
 %left STREAM
 %nonassoc DOTDOT
@@ -488,14 +493,14 @@ languagePlatform:
 // =================================
 
 packageDef:
-        PACKAGE UVAR {
+        PACKAGE UVAR %prec PREFER_SHIFT {
             string word;
             word.append($2); /* string constructor leaks otherwise! */
             $$ = new PackageNode(word, NULL, currentFile, yyloc.first_line, yyloc.first_column);
             COUT << "Package: " << $2 << ENDL;
             free($2);
         }
-    |   PACKAGE scopeDef UVAR {
+    |   PACKAGE scopeDef UVAR %prec PREFER_SHIFT {
             string word;
             word.append($3); /* string constructor leaks otherwise! */
             $$ = new PackageNode(word, std::shared_ptr<AST>($2), currentFile, yyloc.first_line, yyloc.first_column);
@@ -510,14 +515,14 @@ packageDef:
 // =================================
 
 importDef:
-        IMPORT UVAR             {
+        IMPORT UVAR %prec PREFER_SHIFT {
             string word;
             word.append($2); /* string constructor leaks otherwise! */
             $$ = new ImportNode(word, NULL, currentFile, yyloc.first_line, yyloc.first_column);
             COUT << "Importing: " << $2 << ENDL;
             free($2);
         }
-    |   IMPORT scopeDef UVAR    {
+    |   IMPORT scopeDef UVAR %prec PREFER_SHIFT {
             string word;
             word.append($3); /* string constructor leaks otherwise! */
             $$ = new ImportNode(word, std::shared_ptr<AST>($2), currentFile, yyloc.first_line, yyloc.first_column);
@@ -2515,14 +2520,6 @@ streamComp:
             $$ = makeStringLiteral($1, yyloc.first_line, yyloc.first_column);
             SET_NODE_END($$);
             COUT << "String: " << static_cast<ValueNode *>($$)->getStringValue() << ENDL;
-        }
-    |   WORD            {
-            string s;
-            s.append($1);
-            $$ = new KeywordNode(s, currentFile, yyloc.first_line, yyloc.first_column);
-            SET_NODE_END($$);
-            COUT << "Word: " << $1 <<  ENDL;
-            free($1);
         }
     |   UVAR            {
             string s;

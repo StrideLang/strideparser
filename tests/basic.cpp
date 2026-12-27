@@ -1303,6 +1303,49 @@ TEST(Basic, ConditionalImports) {
   EXPECT_TRUE(imp4->getCompilerProperty("_feature_condition") != nullptr);
 }
 
+TEST(Basic, ConditionalTypeValues) {
+  // 'type: @with(Fast) Real @with(Small) Int' holds two values, each with its
+  // condition. And 'import Lib::Tools' keeps its scope.
+  ASTNode tree =
+      AST::parseFile(TESTS_SOURCE_DIR "basic/41_conditional_type_values.stride");
+  ASSERT_TRUE(tree != nullptr);
+  EXPECT_TRUE(AST::getParseErrors().empty());
+
+  std::shared_ptr<ImportNode> import;
+  std::shared_ptr<DeclarationNode> filter;
+  for (const auto &child : tree->getChildren()) {
+    if (child && child->getNodeType() == AST::Import) {
+      import = std::static_pointer_cast<ImportNode>(child);
+    } else if (child && child->getNodeType() == AST::Declaration) {
+      auto decl = std::static_pointer_cast<DeclarationNode>(child);
+      if (decl->getName() == "Filter") {
+        filter = decl;
+      }
+    }
+  }
+  ASSERT_TRUE(import != nullptr);
+  EXPECT_EQ(import->importName(), "Tools");
+  ASSERT_EQ(import->getScopeLevels(), 1u);
+  EXPECT_EQ(import->getScopeAt(0), "Lib");
+
+  ASSERT_TRUE(filter != nullptr);
+  auto type = filter->getPropertyValue("type");
+  ASSERT_TRUE(type != nullptr);
+  ASSERT_EQ(type->getNodeType(), AST::List);
+  ASSERT_EQ(type->getChildren().size(), 2u);
+  for (const auto &value : type->getChildren()) {
+    EXPECT_EQ(value->getNodeType(), AST::Entity);
+    EXPECT_TRUE(value->getCompilerProperty("_feature_condition") != nullptr);
+  }
+}
+
+TEST(Basic, LowercasePropertyValueIsSyntaxError) {
+  // Lowercase names are type and property names, never values: 'type: real'
+  // is a syntax error; the value is written Real.
+  AST::parseFile(TESTS_SOURCE_DIR "basic/42_lowercase_property_value.stride");
+  EXPECT_FALSE(AST::getParseErrors().empty());
+}
+
 TEST(Basic, ArrayDeclarationsCannotHaveAt) {
   // `_at` (Name@Domain) is for single entities; an array declaration with it
   // is a syntax error, whichever side of the size it is written on.

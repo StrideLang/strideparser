@@ -1,0 +1,3 @@
+module Filter {
+  type: real
+}

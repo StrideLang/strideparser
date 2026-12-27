@@ -35,7 +35,6 @@
 #ifndef AST_H
 #define AST_H
 
-#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -153,11 +152,6 @@ public:
   bool isRootQualified() const { return m_rootQualified; }
   void setRootQualified(bool rootQualified) { m_rootQualified = rootQualified; }
 
-  // A number no other node in this process has had, given when the node is
-  // made; a copy gets a new one. Unlike the node's address it is never
-  // reused after the node is freed, so it can key caches that outlive nodes.
-  uint64_t serial() const { return m_serial.value; }
-
   void setCompilerProperty(std::string propertyName, ASTNode value);
   ASTNode getCompilerProperty(std::string propertyName) const;
   void removeCompilerProperty(std::string propertyName);
@@ -191,15 +185,6 @@ protected:
   std::vector<std::string> m_scope;
   bool m_rootQualified{false};
   std::shared_ptr<ListNode> m_CompilerProperties;
-
-private:
-  struct Serial {
-    Serial();
-    Serial(const Serial &) : Serial() {}
-    Serial &operator=(const Serial &) { return *this; } // keeps its own
-    uint64_t value;
-  };
-  Serial m_serial;
 };
 } // namespace strd
 

@@ -1,0 +1,8 @@
+feature Fast
+feature Small
+
+import Lib::Tools
+
+module Filter {
+  type: @with(Fast) Real @with(Small) Int
+}
