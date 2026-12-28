@@ -74,12 +74,6 @@ FLOATSUFFIX f(32|64)
 "on"            { return ON; }
 "off"           { return OFF; }
 
-"and"           { return AND; }
-"or"            { return OR; }
-"not"           { return NOT; }
-
-"streamRate"    { return STREAMRATE; }
-
 ".."            { return DOTDOT; }
 {DIGITS}/".."   { char *digits = stripSeparators(yytext); yylval.ival = atoll(digits); free(digits); return INT; }
 

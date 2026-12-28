@@ -189,7 +189,6 @@ NullStream nstream;
 %token DOT COMMA COLON COLONCOLON SEMICOLON DOTDOT
 %token USE VERSION WITH FORCE IMPORT PACKAGE AS FOR IN NONE ON OFF
 %token BITAND BITOR BITNOT AT
-%token STREAMRATE
 
 /* Rules marked %prec PREFER_SHIFT reduce only when the lookahead is not
    one of the tokens on the line below it, which resolves these
@@ -1485,15 +1484,6 @@ property:
             COUT << "Property: " << $1 << ENDL << "New property ... " << ENDL;
             free($1);
             currentAt.clear();
-            SET_NODE_END($$);
-        }
-    |   WORD COLON STREAMRATE   {
-            string s;
-            s.append($1); /* string constructor leaks otherwise! */
-            PropertyNode * node = new PropertyNode(s, std::make_shared<ValueNode>((string) "streamRate", __FILE__, __LINE__), currentFile, yyloc.first_line, yyloc.first_column);
-            $$ = node;
-            COUT << "Property: " << $1 << ENDL << "New property ... " << ENDL;
-            free($1);
             SET_NODE_END($$);
         }
     ;
