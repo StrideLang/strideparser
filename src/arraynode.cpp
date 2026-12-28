@@ -91,17 +91,16 @@ std::vector<size_t> ArrayNode::getIndices() {
       auto rangeNode = std::static_pointer_cast<RangeNode>(listNode);
       if (rangeNode->startIndex()->getNodeType() == AST::Int &&
           rangeNode->endIndex()->getNodeType() == AST::Int) {
-        assert(std::static_pointer_cast<ValueNode>(rangeNode->endIndex())
-                   ->getIntValue() >=
-               std::static_pointer_cast<ValueNode>(rangeNode->startIndex())
-                   ->getIntValue());
-        for (size_t i =
-                 std::static_pointer_cast<ValueNode>(rangeNode->startIndex())
-                     ->getIntValue();
-             i <= std::static_pointer_cast<ValueNode>(rangeNode->endIndex())
-                      ->getIntValue();
-             i++) {
-          indeces.push_back(i);
+        int64_t start =
+            std::static_pointer_cast<ValueNode>(rangeNode->startIndex())
+                ->getIntValue();
+        int64_t end =
+            std::static_pointer_cast<ValueNode>(rangeNode->endIndex())
+                ->getIntValue();
+        if (start >= 0 && end >= start) {
+          for (int64_t i = start; i <= end; ++i) {
+            indeces.push_back(static_cast<size_t>(i));
+          }
         }
       } else {
         // FIXME implement
