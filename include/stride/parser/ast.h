@@ -35,6 +35,7 @@
 #ifndef AST_H
 #define AST_H
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <vector>
@@ -114,6 +115,9 @@ public:
   virtual void addChild(ASTNode t);
   const std::vector<ASTNode> &getChildren() const { return m_children; }
   virtual void setChildren(const std::vector<ASTNode> &newChildren);
+  // Changes whenever this node's list of children changes, so that queries
+  // can keep an index of the children and know when to rebuild it.
+  uint64_t getChildrenVersion() const { return m_childrenVersion; }
 
   virtual ASTNode deepCopy();
 
@@ -172,6 +176,9 @@ public:
 
 protected:
   virtual void resolveScope(ASTNode scope);
+  // Call after any change to m_children. Versions come from one counter, so
+  // no two changes anywhere share one.
+  void childrenChanged();
 
   Token m_token;                   // From which token did we create node?
   std::vector<ASTNode> m_children; // normalized list of children
@@ -185,6 +192,7 @@ protected:
   std::vector<std::string> m_scope;
   bool m_rootQualified{false};
   std::shared_ptr<ListNode> m_CompilerProperties;
+  uint64_t m_childrenVersion{0};
 };
 } // namespace strd
 

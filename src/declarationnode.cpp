@@ -187,6 +187,7 @@ void DeclarationNode::removeProperty(ASTNode property) {
   // corrupt the vector
   if (childlocation != m_children.end()) {
     m_children.erase(childlocation);
+    childrenChanged();
   }
 }
 

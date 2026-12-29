@@ -109,6 +109,7 @@ void StreamNode::setLeft(ASTNode newLeft) {
   } else {
     m_children.push_back(newLeft);
   }
+  childrenChanged();
 }
 
 void StreamNode::setRight(ASTNode newRight) {
@@ -117,6 +118,7 @@ void StreamNode::setRight(ASTNode newRight) {
   } else {
     m_children.push_back(newRight);
   }
+  childrenChanged();
 }
 
 ASTNode StreamNode::deepCopy() {

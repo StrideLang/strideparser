@@ -83,6 +83,7 @@ ASTNode ExpressionNode::getRight() const {
 void ExpressionNode::replaceLeft(ASTNode newLeft) {
   assert(!this->isUnary());
   m_children.at(0) = newLeft;
+  childrenChanged();
   //    ASTNode right = getRight();
   ////    getLeft()->deleteChildren();
   //    m_children.clear();
@@ -93,6 +94,7 @@ void ExpressionNode::replaceLeft(ASTNode newLeft) {
 void ExpressionNode::replaceRight(ASTNode newRight) {
   assert(!this->isUnary());
   m_children.at(1) = newRight;
+  childrenChanged();
   //    ASTNode left = getLeft();
   //    getRight()->deleteChildren();
   //    m_children.clear();
@@ -103,6 +105,7 @@ void ExpressionNode::replaceRight(ASTNode newRight) {
 void ExpressionNode::replaceValue(ASTNode newValue) {
   assert(this->isUnary());
   m_children.at(0) = newValue;
+  childrenChanged();
   //    deleteChildren();
   //    m_children.push_back(newValue);
 }

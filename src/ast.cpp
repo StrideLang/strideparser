@@ -33,6 +33,7 @@
 */
 
 #include <algorithm>
+#include <atomic>
 #include <cassert>
 
 #include "stride/parser/ast.h"
@@ -80,10 +81,19 @@ ASTNode AST::parseFile(const char *fileName, const char *sourceFilename) {
 
 std::vector<LangError> AST::getParseErrors() { return getErrors(); }
 std::vector<SourceComment> AST::getParseComments() { return getComments(); }
-void AST::addChild(ASTNode t) { m_children.push_back(t); }
+void AST::childrenChanged() {
+  static std::atomic<uint64_t> lastVersion{0};
+  m_childrenVersion = ++lastVersion;
+}
+
+void AST::addChild(ASTNode t) {
+  m_children.push_back(t);
+  childrenChanged();
+}
 
 void AST::setChildren(const std::vector<ASTNode> &newChildren) {
   m_children = newChildren;
+  childrenChanged();
 }
 
 ASTNode AST::deepCopy() {

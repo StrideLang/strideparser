@@ -128,6 +128,7 @@ void ListNode::replaceMember(ASTNode replacement, ASTNode member) {
   for (unsigned int i = 0; i < m_children.size(); i++) {
     if (m_children.at(i) == member) {
       m_children.at(i) = replacement;
+      childrenChanged();
       //            member->deleteChildren();
       //            member.reset();
       return;

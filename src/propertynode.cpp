@@ -68,6 +68,7 @@ std::string PropertyNode::toText(int indentOffset, int indentSize,
 void PropertyNode::replaceValue(ASTNode newValue) {
   if (m_children.size() > 0) {
     m_children.at(0) = newValue;
+    childrenChanged();
   } else {
     addChild(newValue);
   }

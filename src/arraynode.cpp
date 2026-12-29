@@ -78,6 +78,7 @@ std::shared_ptr<ListNode> ArrayNode::index() const {
 
 void ArrayNode::setIndex(std::shared_ptr<ListNode> index) {
   m_children[0] = index;
+  childrenChanged();
 }
 
 std::vector<size_t> ArrayNode::getIndices() {
