@@ -14,6 +14,11 @@ if (NOT gtest)
     )
     set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
     FetchContent_MakeAvailable(googletest)
+    # gtest is built as C++20 here, and newer clangs warn about its own headers
+    # (-Wcharacter-conversion). Treat them as system headers, as the targets
+    # that link gtest already do.
+    target_include_directories(gtest SYSTEM PRIVATE
+      "${googletest_SOURCE_DIR}/googletest/include")
 endif()
 
 
